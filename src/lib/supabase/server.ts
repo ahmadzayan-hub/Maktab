@@ -4,6 +4,7 @@ import { env, assertSupabaseEnv } from "@/lib/env";
 
 export async function getServerSupabase() {
   assertSupabaseEnv();
+  // Next 15: cookies() is asynchronous.
   const cookieStore = await cookies();
   return createServerClient(env.supabaseUrl, env.supabaseAnonKey, {
     cookies: {

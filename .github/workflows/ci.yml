@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -40,3 +41,28 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Security audit parser tests (offline)
+        run: node --test scripts/audit-filter.test.mjs
+
+      # Every CRITICAL blocks, including the known Next.js advisories.
+      # Invalid/incomplete audit evidence also fails closed. This is not a fix
+      # for vulnerable dependencies; see docs/NEXT_16_MIGRATION_PLAN.md.
+      - name: Security audit (block all criticals; fail closed)
+        run: node scripts/audit-filter.mjs
+
+  e2e:
+    name: playwright (public surface)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Public-surface E2E
+        run: npm run test:e2e

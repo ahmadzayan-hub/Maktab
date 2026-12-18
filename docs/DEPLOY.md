@@ -44,15 +44,11 @@ Set `OLLAMA_BASE_URL` accordingly.
 > (Cloudflare Tunnel, Tailscale Funnel, ngrok free) to expose your Ollama
 > endpoint to the public internet for the deployed app.
 
-## 4. Chrome extension
+## 4. Browser extension
 
-1. Open `chrome://extensions`, enable **Developer mode**.
-2. **Load unpacked** → select the `extension/` folder.
-3. Open the extension's **Options** page:
-   - API base URL = `https://your-app.vercel.app`
-   - API key      = the `EXTENSION_API_KEY` value from `.env.local`
-4. Visit ChatGPT/Claude/Copilot/Gemini — the **✨ Enhance** button appears
-   next to the prompt box.
+The browser extension, desktop and mobile shells are not part of this repository.
+The `/api/extension/enhance` endpoint remains available for existing clients and
+expects the `EXTENSION_API_KEY` set above.
 
 ## 5. Sanity checks
 

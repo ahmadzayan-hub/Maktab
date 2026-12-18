@@ -18,9 +18,15 @@ npm-debug.log*
 .vscode/
 .idea/
 
-# extension build
-extension/dist/
 
 # Synthetic browser acceptance artifacts
 test-results/
 __pycache__/
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/.playwright/
+
+# Written by `next dev` (Next.js 16 agent rules)
+AGENTS.md

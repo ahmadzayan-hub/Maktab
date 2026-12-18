@@ -13,15 +13,22 @@ export default function StudyPage() {
   const [goal, setGoal] = useState(""); const [notes, setNotes] = useState(""); const [minutes, setMinutes] = useState(30); const [elapsed, setElapsed] = useState(0); const [running, setRunning] = useState(false); const [finished, setFinished] = useState(false); const [storageError, setStorageError] = useState(false); const [hydratedKey, setHydratedKey] = useState<string | null>(null);
   const startAt = useRef(0); const offset = useRef(0);
   const key = profile?.id && courseId ? `maktab:study:${profile.id}:${courseId}` : null;
-  useEffect(() => { setMinutes(sessionMinutes(new URLSearchParams(window.location.search).get("minutes"))); fetch("/api/courses").then(async r => { if (!r.ok) throw new Error(); const data = await r.json(); if (!Array.isArray(data)) throw new Error(); setCourses(data); setCourseId(data.some(c => c.id === selectedCourseId()) ? selectedCourseId() : data[0]?.id || ""); }).catch(() => setError(true)).finally(() => setLoaded(true)); }, []);
+  useEffect(() => { const minutesTimer = setTimeout(() => setMinutes(sessionMinutes(new URLSearchParams(window.location.search).get("minutes"))), 0); fetch("/api/courses").then(async r => { if (!r.ok) throw new Error(); const data = await r.json(); if (!Array.isArray(data)) throw new Error(); setCourses(data); setCourseId(data.some(c => c.id === selectedCourseId()) ? selectedCourseId() : data[0]?.id || ""); }).catch(() => setError(true)).finally(() => setLoaded(true)); return () => clearTimeout(minutesTimer); }, []);
   useEffect(() => {
-    setRunning(false); setHydratedKey(null); setGoal(""); setNotes(""); setElapsed(0); setFinished(false);
-    if (!key) return;
-    try { const draft = readDraft(sessionStorage.getItem(key), courseId); if (draft) { setGoal(draft.goal); setNotes(draft.notes); setElapsed(draft.elapsed); setMinutes(draft.minutes); setFinished(draft.finished); } } catch { setStorageError(true); }
-    setHydratedKey(key);
+    // Reset and restore the draft one tick later so no state is set synchronously in the effect body.
+    // Until then hydratedKey still names the previous course, so the save effect below cannot write the old draft under the new key.
+    const restoreTimer = setTimeout(() => {
+      setRunning(false); setHydratedKey(null); setGoal(""); setNotes(""); setElapsed(0); setFinished(false);
+      if (!key) return;
+      try { const draft = readDraft(sessionStorage.getItem(key), courseId); if (draft) { setGoal(draft.goal); setNotes(draft.notes); setElapsed(draft.elapsed); setMinutes(draft.minutes); setFinished(draft.finished); } } catch { setStorageError(true); }
+      setHydratedKey(key);
+    }, 0);
+    return () => clearTimeout(restoreTimer);
   }, [key, courseId]);
   useEffect(() => {
     if (!key || hydratedKey !== key) return;
+    // Writing the draft to sessionStorage is the external sync this effect exists for; state changes only when that write fails.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     try { sessionStorage.setItem(key, JSON.stringify({ courseId, goal, notes, elapsed, minutes, finished })); } catch { setStorageError(true); }
   }, [key, hydratedKey, courseId, goal, notes, elapsed, minutes, finished]);
   useEffect(() => {

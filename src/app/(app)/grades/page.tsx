@@ -68,7 +68,8 @@ export default function GradesPage() {
   const [selectedCourse, setSelectedCourse] = useState("all");
 
   useEffect(() => {
-    if (selectedCourseId()) setSelectedCourse(selectedCourseId());
+    // Applied one tick later so no state is set synchronously in the effect body.
+    const courseTimer = setTimeout(() => { if (selectedCourseId()) setSelectedCourse(selectedCourseId()); }, 0);
     async function load() {
       const [gRes, cRes] = await Promise.all([fetch("/api/grades"), fetch("/api/courses")]);
       if (gRes.ok) setGrades(await gRes.json());
@@ -76,6 +77,7 @@ export default function GradesPage() {
       setLoading(false);
     }
     load();
+    return () => clearTimeout(courseTimer);
   }, []);
 
   async function handleAdd(e: React.FormEvent<HTMLFormElement>) {

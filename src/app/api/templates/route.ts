@@ -9,6 +9,7 @@ const Body = z.object({
   name: z.string().min(1).max(120),
   description: z.string().max(2000).optional(),
   category: z.string().max(60).optional(),
+  // .optional(): zod 4 rejects an absent key on a bare z.unknown(); zod 3 accepted it.
   body: z.unknown().optional(),
   is_public: z.boolean().optional()
 });

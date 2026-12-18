@@ -26,9 +26,11 @@ export default function TutorPage() {
   const [consentGiven, setConsentGiven] = useState(false);
 
   useEffect(() => {
-    setSelectedCourse(selectedCourseId());
+    // Applied one tick later so no state is set synchronously in the effect body.
+    const courseTimer = setTimeout(() => setSelectedCourse(selectedCourseId()), 0);
     fetch("/api/tutor").then(r => r.ok && r.json()).then(d => d && setChats(d));
     fetch("/api/courses").then(r => r.ok && r.json()).then(d => d && setCourses(d));
+    return () => clearTimeout(courseTimer);
   }, []);
 
   useEffect(() => {

@@ -17,7 +17,7 @@ const Body = z.object({
 });
 
 export const POST = safeRoute(async (req: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
-  // Next 15: route params arrive as a promise.
+  // Next 15: route params are asynchronous.
   const { id } = await params;
   const auth = await requireUserOrg(req.headers.get("x-org-id"));
   if (auth instanceof NextResponse) return auth;

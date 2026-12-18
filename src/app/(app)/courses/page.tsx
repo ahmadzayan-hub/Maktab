@@ -41,7 +41,14 @@ export default function CoursesPage() {
 
   }
 
-  useEffect(() => { loadCourses(); if (new URLSearchParams(window.location.search).get("add") === "1") setAddOpen(true); }, []);
+  // First load is deferred one tick so no state is set synchronously in the effect body.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      loadCourses();
+      if (new URLSearchParams(window.location.search).get("add") === "1") setAddOpen(true);
+    }, 0);
+    return () => clearTimeout(id);
+  }, []);
 
   async function handleSave(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -85,6 +92,8 @@ export default function CoursesPage() {
     return matchSearch && matchFilter;
   });
 
+  // A render helper, not a component: a component declared here would be a new type on every
+  // render and remount the form, wiping what the user has typed.
   const renderCourseForm = (course?: Course | null) => (
     <form onSubmit={handleSave} className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
