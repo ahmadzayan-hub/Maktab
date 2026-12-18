@@ -70,8 +70,11 @@ export default function CourseDetailPage() {
   const [activeTab, setActiveTab] = useState<"overview"|"files"|"study"|"grades"|"deadlines">("overview");
 
   useEffect(() => {
-    const tab = new URLSearchParams(window.location.search).get("tab") || window.location.hash.slice(1);
-    if (["overview", "files", "study", "grades", "deadlines"].includes(tab || "")) setActiveTab(tab as typeof activeTab);
+    // The tab comes from the URL; applied one tick later so no state is set synchronously in the effect body.
+    const tabTimer = setTimeout(() => {
+      const tab = new URLSearchParams(window.location.search).get("tab") || window.location.hash.slice(1);
+      if (["overview", "files", "study", "grades", "deadlines"].includes(tab || "")) setActiveTab(tab as typeof activeTab);
+    }, 0);
     async function load() {
       try {
         const [cRes, dRes, aRes, gRes, pRes, fRes] = await Promise.all([
@@ -95,6 +98,7 @@ export default function CourseDetailPage() {
       }
     }
     load();
+    return () => clearTimeout(tabTimer);
   }, [id]);
 
   if (loading) return (

@@ -25,7 +25,7 @@ Readiness is meant to come from actual graded work. A course without graded work
 | Flashcards, quizzes, weekly brief, messages and group-project views | Keep related study work together | Interface presence alone does not establish an accepted end-to-end workflow |
 | English / Arabic, RTL, themes and PWA shell | Use the workspace on a phone or laptop | A cached shell is not offline database synchronization or offline AI |
 
-The current stack is **Next.js 15, React 18, TypeScript, Supabase, Tailwind CSS and Framer Motion**. The exact dependency ranges and scripts are in [package.json](package.json).
+The current stack is **Next.js 16, React 19, TypeScript, Supabase, Tailwind CSS and Framer Motion**. The exact dependency ranges and scripts are in [package.json](package.json).
 
 ## Current status: application code, not a production certification
 
@@ -41,7 +41,7 @@ This description is based on source review at [`ce0a283`](https://github.com/ahm
 
 ## Start locally
 
-Use Node.js 20, matching the repository's CI baseline. From a fresh checkout:
+Use Node.js 20.9 or later (Next.js 16 minimum); CI runs Node.js 24. From a fresh checkout:
 
 ```bash
 git clone https://github.com/ahmadzayan-hub/Maktab.git
@@ -72,9 +72,11 @@ npm run lint
 npm test
 npm run build
 npm start
+npm run test:e2e   # Playwright, public pages
+node scripts/audit-filter.mjs   # dependency audit, blocks every critical
 ```
 
-`npm start` serves an already-built production bundle. These commands are declared in the current manifest; this documentation change does not claim a new successful test or build run. CI runs typecheck, lint, tests and build on pull requests targeting `main` and pushes to `main`.
+`npm start` serves an already-built production bundle. These commands are declared in the current manifest; this documentation change does not claim a new successful test or build run. CI runs typecheck, lint, tests, build, the dependency audit gate and the Playwright public-surface tests on pull requests targeting `main` and pushes to `main`.
 
 ## Repository map
 

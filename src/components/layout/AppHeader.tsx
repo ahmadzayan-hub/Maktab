@@ -8,6 +8,7 @@ import { initials } from "@/lib/journey/navigation";
 import { journeyCopy } from "@/lib/journey/copy";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { notifyClientStore, useStoreSnapshot } from "@/lib/client-store";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
@@ -30,7 +31,12 @@ export function AppHeader({ onMenuClick, title }: AppHeaderProps) {
   const router = useRouter();
   const { profile } = useProfile();
   const copy = journeyCopy[locale];
-  const [dark, setDark] = useState(false);
+  // The <html> class is the source of truth for dark mode (an inline script sets it
+  // before paint); false on the server and during hydration, then the real class.
+  const dark = useStoreSnapshot<boolean>(
+    () => document.documentElement.classList.contains("dark"),
+    () => false
+  );
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [searching, setSearching] = useState(false);
@@ -39,10 +45,6 @@ export function AppHeader({ onMenuClick, title }: AppHeaderProps) {
   const inputRef   = useRef<HTMLInputElement>(null);
   const timeout    = useRef<NodeJS.Timeout | null>(null);
   const abortCtrl  = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-  }, []);
 
   useEffect(() => {
     function handler(e: MouseEvent) {
@@ -114,9 +116,9 @@ export function AppHeader({ onMenuClick, title }: AppHeaderProps) {
 
   const toggleTheme = () => {
     const next = !dark;
-    setDark(next);
     document.documentElement.classList.toggle("dark", next);
-    try { localStorage.setItem("tz_theme", next ? "dark" : "light"); } catch { /* Theme still works for this visit. */ }
+    try { localStorage.setItem("tz_theme", next ? "dark" : "light"); } catch { /* ignore */ }
+    notifyClientStore();
   };
 
 

@@ -14,7 +14,7 @@ const PatchBody = z.object({
 });
 
 export const GET = safeRoute(async (req: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
-  // Next 15: route params arrive as a promise.
+  // Next 15: route params are asynchronous.
   const { id } = await params;
   const auth = await requireUserOrg(req.headers.get("x-org-id"));
   if (auth instanceof NextResponse) return auth;
@@ -30,7 +30,7 @@ export const GET = safeRoute(async (req: NextRequest, { params }: { params: Prom
 });
 
 export const PATCH = safeRoute(async (req: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
-  // Next 15: route params arrive as a promise.
+  // Next 15: route params are asynchronous.
   const { id } = await params;
   const auth = await requireUserOrg(req.headers.get("x-org-id"));
   if (auth instanceof NextResponse) return auth;
@@ -53,7 +53,7 @@ export const PATCH = safeRoute(async (req: NextRequest, { params }: { params: Pr
 });
 
 export const DELETE = safeRoute(async (req: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
-  // Next 15: route params arrive as a promise.
+  // Next 15: route params are asynchronous.
   const { id } = await params;
   const auth = await requireUserOrg(req.headers.get("x-org-id"));
   if (auth instanceof NextResponse) return auth;

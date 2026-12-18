@@ -22,6 +22,7 @@ function makeNullClient() {
 
 export async function createClient() {
   if (isMissingSupabase()) return makeNullClient();
+  // Next 15: cookies() is asynchronous.
   const cookieStore = await cookies();
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

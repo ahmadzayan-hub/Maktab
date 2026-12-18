@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import Logo from "@/components/Logo";
 import Wordmark from "@/components/Wordmark";
 import ThemeToggle from "@/components/ThemeToggle";
 import ShareApp from "@/components/ShareApp";
-import Link from "next/link";
 
 export default function Header() {
   const { t, locale, setLocale } = useI18n();
